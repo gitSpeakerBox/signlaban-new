@@ -112,11 +112,12 @@
   .step .num { font: 1rem var(--body); font-weight: 700; color: var(--orange); letter-spacing: .14em; }
   .step h2 { font-size: clamp(2.6rem, 6vw, 5rem); color: var(--ink); margin: 8px 0 14px; }
   .step p { font-size: 1.2rem; color: var(--muted); max-width: 34ch; }
-  .build-progress { display: flex; gap: 8px; margin-top: 24px; position: absolute; bottom: -40px; }
-  .build-progress i { width: 34px; height: 5px; border-radius: 4px; background: #cfe3f0; }
-  .build-progress i.on { background: var(--orange); }
-  .cup-wrap { position: relative; display: grid; place-items: center; }
-  .cup-wrap svg { width: min(420px, 80vw); height: auto; overflow: visible; }
+  .cup-wrap { position: relative; }
+  /* 7 photos stacked on top of each other; scrolling fades each next one in */
+  /* transparent PNG cut-outs (cup + soft shadow), so the section background shows through */
+  .frames { position: relative; width: 100%; aspect-ratio: 4/3; }
+  .frame { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; }
+  .frame:first-child { opacity: 1; }
   .cup-shadow { position: absolute; bottom: 2%; width: 60%; height: 22px; border-radius: 50%; background: rgba(11,37,64,.15); filter: blur(8px); z-index: -1; }
   .flavour-pick { display: none; gap: 8px; flex-wrap: wrap; margin-top: 20px; }
   @media (max-width: 860px) {
@@ -127,8 +128,7 @@
     .step h2 { font-size: 2.3rem; margin: 4px 0 8px; }
     .step .btn { display: none; }
     .flavour-pick { justify-content: center; }
-    .cup-wrap svg { width: min(300px, 70vw); }
-    .build-progress { left: 50%; transform: translateX(-50%); bottom: -24px; }
+    .frames { width: min(420px, 90vw); margin-inline: auto; }
   }
 
   .hscroll { background: var(--blue); color: #fff; padding: 0; overflow: hidden; }
@@ -410,63 +410,29 @@
     Silky smooth <span>✺</span> Luxuriously creamy <span>✺</span> Egyptian recipe <span>✺</span> Made fresh daily <span>✺</span>
   </div></div>
 
-  <!-- 2. BUILD YOUR LABAN: section pins, each scroll step drops a layer into the cup -->
+  <!-- 2. BUILD YOUR LOU'A: section pins; each scroll step fades in the next layer photo -->
   <section class="build" id="build">
     <div class="build-pin">
       <div class="build-steps">
-        <div class="step"><span class="num">01 / 05</span><h2>The Laban</h2><p>Silky Egyptian milk pudding, slow-cooked fresh every morning.</p></div>
-        <div class="step"><span class="num">02 / 05</span><h2>The Qashta</h2><p>A thick layer of fresh cream. Light, cool and gently sweet.</p></div>
-        <div class="step"><span class="num">03 / 05</span><h2>The Crunch</h2><p>Golden biscuit crumble for that perfect bite.</p></div>
-        <div class="step"><span class="num">04 / 05</span><h2>The Drizzle</h2><p>Your favourite sauce, poured generously over the top.</p></div>
-        <div class="step"><span class="num">05 / 05</span><h2>Signed with sweetness</h2><p>Finished with crushed pistachio. Pick your flavour:</p>
-          <div class="chips flavour-pick" id="flavourPick" style="display:flex">
-            <button class="chip on" data-c="#5A2E1A">Nutella</button><button class="chip" data-c="#B8743A">Lotus</button>
-            <button class="chip" data-c="#7FA84A">Pistachio</button><button class="chip" data-c="#F5A623">Mango</button>
-          </div>
+        <div class="step"><span class="num">01 / 06</span><h2>The cream</h2><p>A silky, cool milk cream base. Every Lou'a starts here.</p></div>
+        <div class="step"><span class="num">02 / 06</span><h2>The fruit</h2><p>Fresh strawberry and mango, cut into juicy pieces.</p></div>
+        <div class="step"><span class="num">03 / 06</span><h2>The crunch</h2><p>Golden shredded pastry for that perfect bite.</p></div>
+        <div class="step"><span class="num">04 / 06</span><h2>The chocolate</h2><p>A thick, glossy layer of chocolate hazelnut spread.</p></div>
+        <div class="step"><span class="num">05 / 06</span><h2>The nuts</h2><p>Roasted hazelnuts, crushed and scattered on top.</p></div>
+        <div class="step"><span class="num">06 / 06</span><h2>Signed with sweetness</h2><p>Finished with fresh strawberry. Your Lou'a is ready.</p>
           <a href="#/products" class="btn btn-primary" style="margin-top:20px;align-self:flex-start">See all desserts</a>
         </div>
-        <div class="build-progress" id="buildProgress"><i></i><i></i><i></i><i></i><i></i></div>
       </div>
       <div class="cup-wrap">
-        <span class="cup-shadow"></span>
-        <svg viewBox="0 0 400 520" role="img" aria-label="A Sign Laban cup being filled layer by layer">
-          <defs><clipPath id="cupClip"><path d="M62 92 L338 92 L304 478 Q200 494 96 478 Z"/></clipPath></defs>
-          <path d="M62 92 L338 92 L304 478 Q200 494 96 478 Z" fill="rgba(255,255,255,.55)"/>
-          <g clip-path="url(#cupClip)">
-            <path id="L1" d="M40 300 Q100 288 150 300 T260 300 T360 300 L360 500 L40 500 Z" fill="#F3E3C8"/>
-            <path id="L2" d="M40 226 Q100 212 150 226 T260 226 T360 226 L360 306 L40 306 Z" fill="#FFFDF7"/>
-            <g id="L3">
-              <path d="M40 186 Q100 176 150 186 T260 186 T360 186 L360 232 L40 232 Z" fill="#D29A5C"/>
-              <circle cx="90" cy="205" r="5" fill="#A8672F"/><circle cx="140" cy="214" r="4" fill="#A8672F"/><circle cx="190" cy="200" r="6" fill="#A8672F"/>
-              <circle cx="240" cy="216" r="4" fill="#A8672F"/><circle cx="290" cy="203" r="5" fill="#A8672F"/><circle cx="320" cy="219" r="3" fill="#A8672F"/>
-            </g>
-            <g id="L4" class="sauce">
-              <path d="M40 152 Q100 138 150 152 T260 152 T360 152 L360 192 L40 192 Z"/>
-              <path class="drip" d="M118 190 h14 v38 a7 7 0 0 1 -14 0 Z"/>
-              <path class="drip" d="M206 190 h12 v58 a6 6 0 0 1 -12 0 Z"/>
-              <path class="drip" d="M276 190 h14 v30 a7 7 0 0 1 -14 0 Z"/>
-            </g>
-          </g>
-          <g id="L5">
-            <ellipse cx="110" cy="146" rx="9" ry="6" fill="#8DBF5A"/><ellipse cx="150" cy="140" rx="7" ry="5" fill="#6E9E3F"/>
-            <ellipse cx="185" cy="148" rx="10" ry="6" fill="#8DBF5A"/><ellipse cx="220" cy="139" rx="8" ry="5" fill="#A9D46E"/>
-            <ellipse cx="255" cy="147" rx="9" ry="6" fill="#6E9E3F"/><ellipse cx="290" cy="141" rx="7" ry="5" fill="#8DBF5A"/>
-            <ellipse cx="200" cy="132" rx="6" ry="4" fill="#A9D46E"/><ellipse cx="132" cy="150" rx="6" ry="4" fill="#A9D46E"/>
-          </g>
-          <!-- glass front: rim + shine -->
-          <ellipse cx="200" cy="92" rx="138" ry="12" fill="none" stroke="#fff" stroke-width="5"/>
-          <path d="M62 92 L338 92 L304 478 Q200 494 96 478 Z" fill="none" stroke="rgba(11,37,64,.25)" stroke-width="3"/>
-          <path d="M92 120 L118 450" stroke="rgba(255,255,255,.7)" stroke-width="10" stroke-linecap="round"/>
-          <!-- logo sticker on cup -->
-          <g transform="translate(200 395) rotate(-5)">
-            <path d="M-58 -30 C -30 -48, 40 -44, 58 -22 C 70 0, 50 34, 10 36 C -40 38, -72 10, -58 -30 Z" fill="#fff"/>
-            <text x="0" y="-2" text-anchor="middle" font-family="Lilita One" font-size="22" fill="#00A2E5">Sign</text>
-            <text x="2" y="20" text-anchor="middle" font-family="Lilita One" font-size="22" fill="#00A2E5">Laban</text>
-          </g>
-          <!-- spoon arrives at the end -->
-          <g id="spoon"><rect x="250" y="-10" width="16" height="170" rx="8" fill="#fff" stroke="rgba(11,37,64,.2)" stroke-width="2" transform="rotate(18 258 75)"/>
-            <ellipse cx="233" cy="150" rx="22" ry="14" fill="#fff" stroke="rgba(11,37,64,.2)" stroke-width="2" transform="rotate(18 233 150)"/></g>
-        </svg>
+        <div class="frames" role="img" aria-label="A Lou'a dessert being built layer by layer">
+          <img class="frame" src="img/loua-v4/loua-01-empty.webp" alt="">
+          <img class="frame" src="img/loua-v4/loua-02-cream.webp" alt="">
+          <img class="frame" src="img/loua-v4/loua-03-fruit.webp" alt="">
+          <img class="frame" src="img/loua-v4/loua-04-pastry.webp" alt="">
+          <img class="frame" src="img/loua-v4/loua-05-chocolate.webp" alt="">
+          <img class="frame" src="img/loua-v4/loua-06-hazelnut.webp" alt="">
+          <img class="frame" src="img/loua-v4/loua-07-final.webp" alt="">
+        </div>
       </div>
     </div>
   </section>
@@ -925,20 +891,11 @@ document.querySelectorAll(".fs-links a").forEach(a => {
 
 // ---------- HOME animations (built when Home opens, removed when you leave) ----------
 let homeCtx = null;
-const sauceColour = c => document.querySelectorAll("#L4 path").forEach(p => p.setAttribute("fill", c));
-sauceColour("#5A2E1A");
-flavourPick.querySelectorAll(".chip").forEach(b => b.onclick = () => {
-  flavourPick.querySelectorAll(".chip").forEach(x => x.classList.remove("on"));
-  b.classList.add("on");
-  sauceColour(b.dataset.c);
-  if (hasGsap) gsap.fromTo("#L4", { y: -40 }, { y: 0, duration: .6, ease: "bounce.out" });
-});
 
 function buildHome() {
   if (!hasGsap) return;
   const steps = gsap.utils.toArray(".step");
-  const bars = buildProgress.querySelectorAll("i");
-  if (reduceMotion) { gsap.set(steps.at(-1), { autoAlpha: 1 }); bars.forEach(b => b.classList.add("on")); return; }
+  if (reduceMotion) { gsap.set(steps.at(-1), { autoAlpha: 1 }); gsap.set(".frame", { opacity: 0 }); gsap.set(".frame:last-child", { opacity: 1 }); return; }
 
   homeCtx = gsap.context(() => {
     // hero: lines rise, sticker spins, then everything drifts away on scroll
@@ -952,31 +909,23 @@ function buildHome() {
     });
     gsap.to(".hero-copy", { y: 120, opacity: 0, ease: "none", scrollTrigger: { trigger: "#hHero", start: "top top", end: "bottom top", scrub: true } });
 
-    // build your laban: pinned, scrubbed timeline (one "beat" per layer)
+    // build your Lou'a: pinned, scrubbed timeline — each beat fades in the next layer photo
+    const frames = gsap.utils.toArray(".frame");
     gsap.set(steps, { autoAlpha: 0 });
     gsap.set(steps[0], { autoAlpha: 1 });
-    gsap.set("#L1", { scaleY: 0, transformOrigin: "50% 100%" });
-    gsap.set(["#L2", "#L3", "#L4"], { y: -340 });
-    gsap.set("#L4 .drip", { scaleY: 0, transformOrigin: "50% 0%" });
-    gsap.set("#L5 ellipse", { y: -260, opacity: 0 });
-    gsap.set("#spoon", { x: 160, y: -200, rotate: 30, opacity: 0 });
+    gsap.set(frames.slice(1), { opacity: 0 });
 
     let current = 0;
-    const showStep = i => { if (i === current) return; current = i; steps.forEach((s, j) => gsap.to(s, { autoAlpha: j === i ? 1 : 0, y: j === i ? 0 : 20, duration: .3, overwrite: true })); bars.forEach((b, j) => b.classList.toggle("on", j <= i)); };
+    const showStep = i => { if (i === current) return; current = i; steps.forEach((s, j) => gsap.to(s, { autoAlpha: j === i ? 1 : 0, y: j === i ? 0 : 20, duration: .3, overwrite: true })); };
     const tl = gsap.timeline({
       scrollTrigger: {
         trigger: "#build", pin: ".build-pin", start: "top top", end: "+=300%", scrub: 0.6,
-        onUpdate: self => showStep(Math.min(4, Math.floor(self.progress * 5))),
+        onUpdate: self => showStep(Math.min(steps.length - 1, Math.floor(self.progress * steps.length))),
       },
     });
-    tl.to("#L1", { scaleY: 1, duration: 1, ease: "power2.out" })
-      .to("#L2", { y: 0, duration: 1, ease: "bounce.out" })
-      .to("#L3", { y: 0, duration: 1, ease: "bounce.out" })
-      .to("#L4", { y: 0, duration: .6, ease: "power2.out" })
-      .to("#L4 .drip", { scaleY: 1, duration: .4, stagger: .1 })
-      .to("#L5 ellipse", { y: 0, opacity: 1, duration: .6, stagger: .06, ease: "bounce.out" })
-      .to("#spoon", { x: 0, y: 0, rotate: 0, opacity: 1, duration: .6, ease: "back.out(1.4)" }, "-=.2")
-      .to(".cup-wrap svg", { rotate: -4, scale: 1.04, duration: .4, yoyo: true, repeat: 1 });
+    // cut-outs are see-through, so fade the previous layer OUT while the next fades in
+    frames.slice(1).forEach((fr, i) => tl.to(fr, { opacity: 1, duration: .35, ease: "power1.inOut" }).to(frames[i], { opacity: 0, duration: .35, ease: "power1.inOut" }, "<").to({}, { duration: .65 }));
+    tl.fromTo(".frames", { scale: .94 }, { scale: 1, duration: tl.duration(), ease: "none" }, 0);
 
     // signature desserts: vertical scroll moves the card track sideways
     const track = document.querySelector("#htrack");
