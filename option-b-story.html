@@ -7,7 +7,6 @@
 <!-- Stand-in fonts: Lilita One ≈ Boldet/Phonk (display), Barlow ≈ D-DIN (body). Real brand fonts come later. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Lilita+One&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
   :root {
     --blue: #00A2E5;      /* brand primary — large text / backgrounds only */
@@ -210,7 +209,8 @@
   .search { display: flex; gap: 10px; flex-wrap: wrap; }
   .search input { flex: 1 1 200px; padding: 15px 20px; border-radius: 999px; border: 2px solid transparent; font: 500 1.05rem var(--body); }
   .search input:focus { outline: none; border-color: var(--orange); }
-  .map { height: 420px; border-radius: var(--radius); overflow: hidden; z-index: 1; }
+  .map { height: 420px; border-radius: var(--radius); overflow: hidden; z-index: 1; background: var(--sky-soft); }
+  .map iframe { width: 100%; height: 100%; border: 0; display: block; }
 
   /* moments grid */
   .moments { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
@@ -310,10 +310,31 @@
 
   /* gallery */
   .masonry { columns: 4 240px; column-gap: 16px; }
+  /* real images inside the old placeholder boxes */
+  .pimg { aspect-ratio: 1; border-radius: 20px; display: grid; place-items: center; background: radial-gradient(circle at 50% 45%, #fff 0%, var(--sky-soft) 70%); overflow: hidden; }
+  .pimg img { width: 88%; height: 88%; object-fit: contain; filter: drop-shadow(0 12px 18px rgba(11,37,64,.18)); transition: transform .35s; }
+  .pimg img.pop { animation: pop .45s ease; }
+  @keyframes pop { 0% { transform: scale(.85) rotate(-4deg); opacity: .4; } 100% { transform: none; opacity: 1; } }
+  .pcard:hover .pimg img, .hcard:hover .pimg img { transform: scale(1.05) rotate(-2deg); }
+  .hcard .pimg { border-radius: 26px; }
+  .photo { position: relative; overflow: hidden; border-radius: var(--radius); background: var(--sky-soft); }
+  .photo > img, .photo > video { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .photo .tag { position: absolute; left: 10px; top: 10px; background: rgba(11,37,64,.75); color: #fff; font: 600 .7rem var(--body); letter-spacing: .08em; text-transform: uppercase; padding: 4px 9px; border-radius: 999px; }
+  .ocard .oimg { width: 110px; aspect-ratio: 1; object-fit: cover; border-radius: 14px; display: block; }
+  .masonry .photo { break-inside: avoid; margin-bottom: 16px; border-radius: 20px; cursor: zoom-in; }
+  .masonry .photo.prod { display: grid; place-items: center; padding: 18px; }
+  .masonry .photo.prod img { object-fit: contain; height: auto; width: auto; max-width: 100%; max-height: 240px; }
+  .lightbox img, .lightbox video { max-width: min(1000px, 100%); max-height: 86vh; border-radius: 16px; background: var(--sky-soft); }
+  .logo-img { display: inline-flex; align-items: center; text-decoration: none; }
+  .logo-img img { height: 58px; width: auto; display: block; }
+  .logo-img .on-white { display: none; }
+  header.solid .logo-img .on-blue { display: none; }
+  header.solid .logo-img .on-white { display: block; }
   .masonry .ph { break-inside: avoid; margin-bottom: 16px; min-height: 0; border-radius: 20px; cursor: zoom-in; }
   .lightbox { position: fixed; inset: 0; z-index: 3000; background: rgba(11,37,64,.92); display: none; place-items: center; padding: 16px; }
   .lightbox.open { display: grid; }
   .lightbox .ph { width: min(720px, 100%); aspect-ratio: 4/3; }
+  .fs-preview .photo { aspect-ratio: 4/5; border-radius: 48% 52% 46% 54% / 40% 44% 56% 60%; }
 
   /* contact */
   .contact-grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: 40px; }
@@ -351,7 +372,7 @@
 
 <header>
   <div class="wrap nav">
-    <a href="#/" class="logo" aria-label="Sign Laban home"><span>Sign<br>Laban</span></a>
+    <a href="#/" class="logo-img" aria-label="Sign Laban home"><img class="on-blue" src="img/logo/logo-white.svg" alt="Sign Laban"><img class="on-white" src="img/logo/logo-blue.svg" alt="Sign Laban"></a>
     <div style="display:flex;gap:12px;align-items:center">
       <a href="#/outlets" class="btn btn-primary cta">Find a store ▸</a>
       <button class="menu-btn" id="menuOpen" aria-expanded="false" aria-controls="fsMenu"><span class="burger"><i></i><i></i></span>Menu</button>
@@ -362,7 +383,7 @@
 <!-- Full-screen menu: big animated links + a preview tile that changes on hover -->
 <div class="fs-menu" id="fsMenu" aria-hidden="true">
   <div class="fs-top wrap">
-    <span class="logo" style="box-shadow:none">Sign<br>Laban</span>
+    <span class="logo-img"><img src="img/logo/logo-white.svg" alt="Sign Laban"></span>
     <button class="menu-btn light" id="menuClose">✕ Close</button>
   </div>
   <div class="fs-body wrap">
@@ -376,7 +397,7 @@
       <a href="#/contact" data-preview="Say hello"><small>07</small><span>Contact</span></a>
     </nav>
     <div class="fs-preview">
-      <div class="ph" id="fsPreview" data-label="Fresh from the cup"></div>
+      <div class="photo"><img id="fsPreview" src="img/gallery/product-range.webp" alt=""></div>
     </div>
   </div>
   <div class="fs-foot wrap"><span>Instagram · Facebook · WhatsApp</span><span>India's First Egyptian Dessert</span></div>
@@ -460,7 +481,7 @@
 
   <section style="background:var(--sky-soft)">
     <div class="wrap split">
-      <div class="ph warm reveal" style="aspect-ratio:5/4" data-label="Founders photo (pro shoot recommended)"></div>
+      <div class="photo reveal" style="aspect-ratio:5/4"><img src="img/outlets/outlet-04.webp" alt="A Sign Laban outlet on opening day" loading="lazy"></div>
       <div class="reveal">
         <p class="eyebrow">Our story</p>
         <h2>Two family legacies.<br>One sweet idea.</h2>
@@ -477,15 +498,15 @@
         <p class="eyebrow">Visit us</p>
         <h2>80+ outlets<br>across India</h2>
         <ul class="state-list">
-          <li>Kerala <span>47</span></li><li>Karnataka <span>14</span></li>
-          <li>Telangana <span>9</span></li><li>Maharashtra <span>10</span></li>
+          <li>Kerala <span>44</span></li><li>Karnataka <span>9</span></li>
+          <li>Telangana <span>3</span></li>
         </ul>
         <form class="search" onsubmit="location.hash='#/outlets';return false">
           <input placeholder="Search your city or area" aria-label="City or area">
           <button class="btn btn-white">Find</button>
         </form>
       </div>
-      <div class="map reveal" id="homeMap"></div>
+      <div class="map reveal" id="homeMap"><iframe src="https://maps.google.com/maps?q=Sign%20Laban&z=6&ll=12.5,76.5&output=embed" title="Sign Laban outlets on Google Maps" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
     </div>
   </section>
 
@@ -496,8 +517,10 @@
         <a href="#" class="btn btn-primary">Follow @sign_laban</a>
       </div>
       <div class="moments reveal">
-        <div class="ph" data-label="Reel"></div><div class="ph dark" data-label="Reel"></div>
-        <div class="ph" data-label="Photo"></div><div class="ph dark" data-label="Reel"></div>
+        <div class="photo" style="aspect-ratio:9/16"><video src="img/video/sign-laban-fazea.mp4" muted loop playsinline preload="none" data-autoplay></video></div>
+        <div class="photo" style="aspect-ratio:9/16;margin-top:40px"><video src="img/video/de-paris.mp4" muted loop playsinline preload="none" data-autoplay></video></div>
+        <div class="photo" style="aspect-ratio:9/16"><img src="img/outlets/outlet-07.webp" alt="Inside a Sign Laban outlet" loading="lazy"></div>
+        <div class="photo" style="aspect-ratio:9/16;margin-top:40px"><video src="img/video/sign.mp4" muted loop playsinline preload="none" data-autoplay></video></div>
       </div>
     </div>
   </section>
@@ -516,7 +539,7 @@
   <section class="page-hero">
     <div class="wrap split" style="padding-bottom:30px">
       <div><p class="eyebrow">The menu</p><h1>Our Desserts</h1><p>Egyptian classics with the flavours you love. Tap a flavour to see it.</p></div>
-      <div class="ph" style="aspect-ratio:4/3;background:linear-gradient(160deg,rgba(255,255,255,.35),rgba(255,255,255,.1));color:#fff" data-label="Big product image"></div>
+      <div class="photo" style="aspect-ratio:4/3"><img src="img/gallery/product-range.webp" alt="The Sign Laban dessert range"></div>
     </div>
     <svg class="curve" viewBox="0 0 1440 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0 70 C 360 0, 1080 70, 1440 10 L1440 70 Z" fill="#fff"/></svg>
   </section>
@@ -546,9 +569,9 @@
   <section style="padding-top:30px">
     <div class="wrap finder">
       <div class="list" id="outletList"></div>
-      <div class="map" id="outletMap"></div>
+      <div class="map" id="outletMap"><iframe id="outletFrame" title="Selected outlet on Google Maps" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
     </div>
-    <p class="wrap" style="margin-top:14px;font-size:.85rem;color:var(--muted)">Sample of 12 outlets with approximate locations. The real site loads all outlets from the CMS.</p>
+    <p class="wrap" style="margin-top:14px;font-size:.85rem;color:var(--muted)">56 outlets from the old website, with their Google Maps locations. Click an outlet to show it on the map. The real site loads all outlets from the CMS.</p>
   </section>
 </div>
 
@@ -579,13 +602,13 @@
   <section style="padding-top:0">
     <div class="wrap">
       <div class="founder reveal">
-        <div class="portrait ph warm" data-label="Risiyas Farsa portrait (convert HEIC)"></div>
+        <div class="portrait"><img src="img/founders/risiyas.webp" alt="Risiyas Farsa" loading="lazy"></div>
         <div><p class="eyebrow">Co-founder</p><h2>Risiyas Farsa</h2><p class="role">Engineer &amp; entrepreneur</p>
           <p>Founder of Farsa Buildesign, Nirmithi Interiors and more. Short bio from the client doc goes here, two or three lines.</p>
           <blockquote>"Quote from Risiyas about why Sign Laban."</blockquote></div>
       </div>
       <div class="founder reveal">
-        <div class="portrait ph warm" data-label="Rishad Farsa portrait (missing)"></div>
+        <div class="portrait"><img src="img/founders/rishad.webp" alt="Rishad Farsa" loading="lazy"></div>
         <div><p class="eyebrow">Co-founder</p><h2>Rishad Farsa</h2><p class="role">Pharmacist &amp; entrepreneur</p>
           <p>B.Pharm, founded Farsa Medicals in 2017, co-founder of Bun Farsa. Short bio goes here.</p>
           <blockquote>"Quote from Rishad."</blockquote></div>
@@ -621,7 +644,7 @@
   <section>
     <div class="wrap">
       <article class="award-feature reveal">
-        <div class="ph" data-label="Award moment · on stage with the trophy"></div>
+        <div class="photo" style="aspect-ratio:4/3"><img src="img/outlets/outlet-04.webp" alt="" loading="lazy"><span class="tag">Sample photo</span></div>
         <div>
           <span class="award-year">2025 · Featured</span>
           <h2>Best Dessert Brand in Kerala</h2>
@@ -630,12 +653,12 @@
         </div>
       </article>
       <div class="awards">
-        <article class="award reveal"><div class="ph" data-label="Trophy photo"></div><span class="award-year">2025</span><h3>Award name</h3><p>Event name · Organiser</p></article>
-        <article class="award reveal"><div class="ph" data-label="Certificate"></div><span class="award-year">2025</span><h3>Award name</h3><p>Event name · Organiser</p></article>
-        <article class="award reveal"><div class="ph" data-label="Trophy photo"></div><span class="award-year">2024</span><h3>Award name</h3><p>Event name · Organiser</p></article>
-        <article class="award reveal"><div class="ph" data-label="Stage photo"></div><span class="award-year">2024</span><h3>Award name</h3><p>Event name · Organiser</p></article>
-        <article class="award reveal"><div class="ph" data-label="Trophy photo"></div><span class="award-year">2024</span><h3>Award name</h3><p>Event name · Organiser</p></article>
-        <article class="award reveal"><div class="ph" data-label="Certificate"></div><span class="award-year">2023</span><h3>Award name</h3><p>Event name · Organiser</p></article>
+        <article class="award reveal"><div class="photo" style="aspect-ratio:4/3"><img src="img/outlets/outlet-03.webp" alt="" loading="lazy"><span class="tag">Sample photo</span></div><span class="award-year">2025</span><h3>Award name</h3><p>Event name · Organiser</p></article>
+        <article class="award reveal"><div class="photo" style="aspect-ratio:4/3"><img src="img/outlets/outlet-01.webp" alt="" loading="lazy"><span class="tag">Sample photo</span></div><span class="award-year">2025</span><h3>Award name</h3><p>Event name · Organiser</p></article>
+        <article class="award reveal"><div class="photo" style="aspect-ratio:4/3"><img src="img/outlets/outlet-05.webp" alt="" loading="lazy"><span class="tag">Sample photo</span></div><span class="award-year">2024</span><h3>Award name</h3><p>Event name · Organiser</p></article>
+        <article class="award reveal"><div class="photo" style="aspect-ratio:4/3"><img src="img/outlets/outlet-07.webp" alt="" loading="lazy"><span class="tag">Sample photo</span></div><span class="award-year">2024</span><h3>Award name</h3><p>Event name · Organiser</p></article>
+        <article class="award reveal"><div class="photo" style="aspect-ratio:4/3"><img src="img/outlets/outlet-02.webp" alt="" loading="lazy"><span class="tag">Sample photo</span></div><span class="award-year">2024</span><h3>Award name</h3><p>Event name · Organiser</p></article>
+        <article class="award reveal"><div class="photo" style="aspect-ratio:4/3"><img src="img/outlets/outlet-06.webp" alt="" loading="lazy"><span class="tag">Sample photo</span></div><span class="award-year">2023</span><h3>Award name</h3><p>Event name · Organiser</p></article>
       </div>
       <p class="award-note">Award list from the client: award name, event, organiser, year and a photo of each.</p>
     </div>
@@ -650,7 +673,7 @@
   </section>
   <div class="tabs"><div class="wrap" id="galTabs"></div></div>
   <section style="padding-top:36px"><div class="wrap"><div class="masonry" id="masonry"></div></div></section>
-  <div class="lightbox" id="lightbox" onclick="this.classList.remove('open')"><div class="ph" data-label="Full-size photo / video player · click to close"></div></div>
+  <div class="lightbox" id="lightbox" onclick="this.classList.remove('open'); this.innerHTML=''"></div>
 </div>
 
 <!-- ============ CONTACT ============ -->
@@ -693,7 +716,7 @@
 <footer>
   <div class="wrap foot-grid">
     <div>
-      <span class="logo" style="box-shadow:none">Sign<br>Laban</span>
+      <span class="logo-img"><img src="img/logo/logo-blue.svg" alt="Sign Laban" style="height:74px"></span>
       <p style="margin-top:18px;font-size:1.15rem;font-weight:600">Every scoop, signed with sweetness.</p>
       <p style="opacity:.8;margin-top:6px">India's First Egyptian Dessert · since 2023</p>
     </div>
@@ -704,59 +727,107 @@
   <div class="wrap foot-bottom"><span>© 2026 Sign Laban · A Farsa &amp; Standard family brand</span><a href="#">Privacy</a></div>
 </footer>
 
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
 <script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
 <script>
 // ---------- sample data (from the old site; real data comes from Sanity) ----------
 const products = [
-  { name: "Laban Cup", cat: "Laban Cups", desc: "Silky Egyptian milk pudding, layered and topped.", flavours: ["Nutella", "Lotus", "Pistachio", "Mango", "Oreo"] },
-  { name: "Qashtuta", cat: "Laban Cups", desc: "Creamy qashta layers with a rich topping.", flavours: ["Nutella Hazelnut", "Lotus", "Mango", "Pistachio"] },
-  { name: "Koushiri", cat: "Laban Cups", desc: "A sweet twist on an Egyptian street favourite.", flavours: ["Lotus", "Pistachio"] },
-  { name: "Umm Ali", cat: "Umm Ali", desc: "Warm, flaky, creamy. Egypt's favourite dessert.", flavours: ["Pistachio", "Nutella", "Lotus", "Pistachio Nutella"] },
-  { name: "Bambooza", cat: "Specials", desc: "Our signature layered dessert.", flavours: ["Pistachio", "Mango", "Lotus", "Nutella"] },
-  { name: "Halibo", cat: "Specials", desc: "Rich and indulgent, made to share.", flavours: ["Nutella", "Lotus", "Pistachio"] },
-  { name: "Lou'a", cat: "Specials", desc: "Smooth cream with crunchy toppings.", flavours: ["Nutella", "Kinder", "Lotus", "Pistachio"] },
-  { name: "Aseerathul", cat: "Drinks", desc: "Thick Egyptian-style fruit drink.", flavours: ["Pistachio", "Lotus", "Nutella"] },
-  { name: "Fruit Mix", cat: "Drinks", desc: "Fresh fruit cocktails.", flavours: ["Banana Strawberry", "Mango Banana", "Anar Tender Coconut"] },
-  { name: "De Paris", cat: "Cakes & Bars", desc: "Signature cake.", flavours: ["Classic"] },
-  { name: "Hazelnut Bar", cat: "Cakes & Bars", desc: "Crunchy hazelnut chocolate bar.", flavours: ["Classic"] },
-  { name: "Heba Cake", cat: "Cakes & Bars", desc: "Soft, creamy celebration cake.", flavours: ["Classic"] },
+  {"name":"Salankatia","cat":"Egyptian Cups","desc":"Our bestselling Egyptian cup, loaded with toppings.","items":[{"f":"Nutella","img":"nutella.webp"},{"f":"Pistachio Lotus","img":"pistachio-lotus.webp"},{"f":"Nutella Lotus","img":"nutella-lotus.webp"},{"f":"Nutella Pistachio","img":"nutella-pistachio.webp"},{"f":"Pistachio","img":"pistachio.webp"},{"f":"Mango","img":"mango.webp"},{"f":"Lotus","img":"lotus.webp"}]},
+  {"name":"Koushiri","cat":"Egyptian Cups","desc":"A sweet twist on an Egyptian classic.","items":[{"f":"Lotus","img":"koushiri-lotus.webp"},{"f":"Nutella Hazelnut","img":"nutella-hazelnut.webp"},{"f":"Pistachio","img":"koushiripistachio.webp"}]},
+  {"name":"Ambalyh","cat":"Trays","desc":"Chilled dessert tray, perfect for sharing.","items":[{"f":"Chocolate","img":"chocolate.webp"},{"f":"Oreo","img":"oreo.webp"},{"f":"Mango","img":"ambalyhmango.webp"},{"f":"Lotus","img":"ambalyhlotus.webp"}]},
+  {"name":"Qashtuta","cat":"Egyptian Cups","desc":"Creamy qashta layered with fruit and sauce.","items":[{"f":"Nutella Hazelnut","img":"qashtutanutellahazelnut.webp"},{"f":"Lotus","img":"qashtutalotus.webp"},{"f":"Mango","img":"qashtutamango.webp"},{"f":"Pistachio","img":"qashtutapistachio.webp"},{"f":"Banana Strawberry","img":"banana-strawberry.webp"},{"f":"Anar Tender Coconut","img":"anar-tender-coconut.webp"},{"f":"Mango Banana","img":"mango-banana.webp"},{"f":"Mango Strawberry","img":"mango-strawberry.webp"}]},
+  {"name":"Bambooza","cat":"Egyptian Cups","desc":"A towering cup of cream and toppings.","items":[{"f":"Pistachio","img":"bambooza-pistachio.webp"},{"f":"Mango","img":"bambooza-mango.webp"},{"f":"Lotus","img":"bambooza-lotus.webp"},{"f":"Nutella","img":"bambooza-nutella.webp"}]},
+  {"name":"Halibo","cat":"Egyptian Cups","desc":"Rich, indulgent and made to share.","items":[{"f":"Nutella","img":"halibo-nutella.webp"},{"f":"Lotus","img":"halibo-lotus.webp"},{"f":"Pistachio","img":"halibo-pistachio.webp"}]},
+  {"name":"Heba Cake","cat":"Trays","desc":"Soft, creamy cake in a tray.","items":[{"f":"Pistachio Belgium Chocolate","img":"pistachio-belgium-chocolate.webp"},{"f":"Pistachio Kinder Chocolate","img":"pistachio-kinder-chocolate.webp"}]},
+  {"name":"Aseera","cat":"Drinks","desc":"Thick Egyptian-style dessert drink.","items":[{"f":"Pistachio","img":"aseerathul-pistachio.webp"},{"f":"Lotus","img":"aseerathul-lotus.webp"},{"f":"Nutella","img":"aseerathul-nutella.webp"}]},
+  {"name":"Lou'a","cat":"Egyptian Cups","desc":"Layers of cream, fruit and crunch.","items":[{"f":"Nutella","img":"loua-nutella.webp"},{"f":"Pistachio Lotus","img":"loua-pistachio-lotus.webp"},{"f":"Kinder","img":"loua-kinder.webp"},{"f":"Nutella Pistachio","img":"loua-nutella-pistachio.webp"},{"f":"Lotus","img":"loua-lotus.webp"},{"f":"Pistachio","img":"loua-pistachio.webp"}]},
+  {"name":"Crispy Umm Ali","cat":"Umm Ali","desc":"Warm, flaky, creamy. Egypt's favourite dessert.","items":[{"f":"Pistachio","img":"ummalipistachio.webp"},{"f":"Nutella","img":"ummalinutella.webp"},{"f":"Lotus","img":"ummalilotus.webp"},{"f":"Pistachio Nutella","img":"ummalipistachionutella.webp"},{"f":"Pistachio Lotus","img":"ummalipistachiolotus.webp"}]},
+  {"name":"Ruh Hayati","cat":"Egyptian Cups","desc":"A colourful favourite with layered flavours.","items":[{"f":"Nutella","img":"rohhayati.webp"},{"f":"Lotus","img":"rohhayati.webp"},{"f":"Pistachio","img":"rohhayati.webp"},{"f":"Nutella Pistachio","img":"rohhayati.webp"},{"f":"Nutella Lotus","img":"rohhayati.webp"},{"f":"Pistachio Lotus","img":"rohhayati.webp"}]},
+  {"name":"De Paris","cat":"Signatures","desc":"One of our signature desserts.","items":[{"f":"Signature","img":"de-paris.webp"}]},
+  {"name":"Kashkha","cat":"Signatures","desc":"One of our signature desserts.","items":[{"f":"Signature","img":"kashkha.webp"}]},
+  {"name":"Fazea","cat":"Signatures","desc":"One of our signature desserts.","items":[{"f":"Signature","img":"fazea.webp"}]},
+  {"name":"Elsabika","cat":"Signatures","desc":"One of our signature desserts.","items":[{"f":"Signature","img":"elsabika.webp"}]},
+  {"name":"Hazelnut Bar","cat":"Signatures","desc":"One of our signature desserts.","items":[{"f":"Signature","img":"hazelnut-bar.webp"}]},
+  {"name":"Almazeya","cat":"Signatures","desc":"One of our signature desserts.","items":[{"f":"Signature","img":"almazeya.webp"}]},
+  {"name":"Sankorita","cat":"Signatures","desc":"One of our signature desserts.","items":[{"f":"Signature","img":"sankorita.webp"}]},
+  {"name":"Kabsa","cat":"Signatures","desc":"One of our signature desserts.","items":[{"f":"Signature","img":"kabsa.webp"}]},
+  {"name":"Bomb","cat":"Signatures","desc":"One of our signature desserts.","items":[{"f":"Signature","img":"bomb.webp"}]},
+  {"name":"Qishta","cat":"Signatures","desc":"One of our signature desserts.","items":[{"f":"Signature","img":"qishta.webp"}]},
 ];
 const outlets = [
-  { name: "Hilite Mall", city: "Calicut", state: "Kerala", ll: [11.248, 75.834] },
-  { name: "Mugadar Beach", city: "Calicut", state: "Kerala", ll: [11.243, 75.776] },
-  { name: "Kottakkal", city: "Malappuram", state: "Kerala", ll: [10.999, 75.995] },
-  { name: "Perinthalmanna", city: "Malappuram", state: "Kerala", ll: [10.976, 76.226] },
-  { name: "Payyambalam Beach", city: "Kannur", state: "Kerala", ll: [11.880, 75.358] },
-  { name: "HiLITE Mall", city: "Thrissur", state: "Kerala", ll: [10.540, 76.205] },
-  { name: "Edappally", city: "Kochi", state: "Kerala", ll: [10.025, 76.308] },
-  { name: "MG Road", city: "Kochi", state: "Kerala", ll: [9.971, 76.284] },
-  { name: "HSR Layout", city: "Bangalore", state: "Karnataka", ll: [12.912, 77.638] },
-  { name: "Pandeshwar", city: "Mangalore", state: "Karnataka", ll: [12.857, 74.840] },
-  { name: "Begumpet", city: "Hyderabad", state: "Telangana", ll: [17.444, 78.462] },
-  { name: "Mumbai outlet", city: "Mumbai", state: "Maharashtra", ll: [19.076, 72.878] },
+  {"name":"Kottakkal","city":"Malappuram","state":"Kerala","tel":"tel:+918606100088","ll":[10.99719,75.9927],"map":"https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d221.51719157464566!2d75.992703!3d10.997191!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3ba7b5228f79357b%3A0x9e05f728c8213af5!2sSign%20Laban!5e1!3m2!1sen!2sin!4v1764335553320!5m2!1sen!2sin"},
+  {"name":"Hilite Mall","city":"Calicut","state":"Kerala","tel":"tel:+919744282829","ll":[11.24853,75.83359],"map":"https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3913.1750082895555!2d75.8335855!3d11.248533000000004!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3ba65b0042c1c255%3A0x4e583391d236aff1!2sSign%20Laban!5e0!3m2!1sen!2sin!4v1754458503209!5m2!1sen!2sin"},
+  {"name":"Perinthalmanna","city":"Malappuram","state":"Kerala","tel":"tel:+919744282864","ll":[10.98777,76.22499],"map":"https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3916.676510713176!2d76.22498519999999!3d10.9877716!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3ba7cd003c5f938b%3A0xf6a91c3fb07e3832!2sSign%20Laban!5e0!3m2!1sen!2sin!4v1754458570979!5m2!1sen!2sin"},
+  {"name":"Kovoor","city":"Calicut","state":"Kerala","tel":"tel:+916235011276","ll":[11.27574,75.82883],"map":"https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d885.2211744825331!2d75.8288308!3d11.275743!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3ba65d001070e377%3A0x65edac321d4823f8!2sSign%20Laban!5e1!3m2!1sen!2sin!4v1764334812450!5m2!1sen!2sin"},
+  {"name":"Manjeri","city":"Malappuram","state":"Kerala","tel":"tel:+916235011276","ll":[11.12337,76.11437],"map":"https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d244.67911583947344!2d76.11436824698944!3d11.123367227146387!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3ba637007e78d7c7%3A0xf8d8262e6ce699fc!2sSign%20Laban!5e0!3m2!1sen!2sin!4v1754459043413!5m2!1sen!2sin"},
+  {"name":"Payyambalam Beach","city":"Kannur","state":"Kerala","tel":"tel:+918714184949","ll":[11.8731,75.35071],"map":"https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3904.458924165958!2d75.35070639999999!3d11.8730987!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3ba43dc524464b0f%3A0x36959c7bdb696c70!2sSign%20Laban%20Kannur!5e0!3m2!1sen!2sin!4v1754459154308!5m2!1sen!2sin"},
+  {"name":"Mugadar Beach","city":"Calicut","state":"Kerala","tel":"tel:9061392777","ll":[11.23573,75.77624],"map":"https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d244.5843036607793!2d75.77624243574458!3d11.235727126915874!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3ba6590ee8aa33f1%3A0x794f955b5e7f5752!2sSign%20Laban%20Mughadar%20Beach!5e0!3m2!1sen!2sin!4v1754459220754!5m2!1sen!2sin"},
+  {"name":"Koduvally","city":"Calicut","state":"Kerala","tel":"tel:+918089258535","ll":[11.36759,75.90956],"map":"https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d244.47183758523892!2d75.90956449930832!3d11.367586668729613!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3ba6690064fb56c7%3A0x4893550ac4373cf4!2sSign%20laban!5e0!3m2!1sen!2sin!4v1754459392731!5m2!1sen!2sin"},
+  {"name":"Koyilandy","city":"Calicut","state":"Kerala","tel":"tel:+919061160021","ll":[11.45314,75.68513],"map":"https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3538.6819132970636!2d75.6851264!3d11.4531391!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3ba6890051d4e309%3A0x8553c97b271461e7!2sSign%20Laban!5e1!3m2!1sen!2sin!4v1754470747506!5m2!1sen!2sin"},
+  {"name":"Kakkanad","city":"Malappuram","state":"Kerala","tel":"tel:+919746444611","ll":[10.03556,76.33715],"map":"https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d245.5483326020532!2d76.33714783759373!3d10.035555265981309!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3b080d2c4566f89d%3A0xa6d34d2c9ce6aba0!2sSign%20Laban!5e0!3m2!1sen!2sin!4v1754459478679!5m2!1sen!2sin"},
+  {"name":"HiLITE Mall","city":"Thrissur","state":"Kerala","tel":"tel:+919061393777","ll":[10.49542,76.25669],"map":"https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d221.8856830825868!2d76.2566882374264!3d10.495417697790177!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3ba7f10013ba3f95%3A0x53fb0442ab3614de!2sSign%20Laban!5e1!3m2!1sen!2sin!4v1754459607255!5m2!1sen!2sin"},
+  {"name":"Edappally","city":"Kochi","state":"Kerala","tel":"tel:+919061396777","ll":[10.02711,76.30619],"map":"https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d264.25876261906035!2d76.3061939413227!3d10.027109458987137!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3b080d0030797043%3A0x1d5bb4dd56118eeb!2sSign%20laban!5e1!3m2!1sen!2sin!4v1754459952843!5m2!1sen!2sin"},
+  {"name":"Malappuram","city":"Edappal","state":"Kerala","tel":"tel:+919061395777","ll":[10.77584,76.01132],"map":"https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d221.68184593966683!2d76.01132387798512!3d10.775835887805222!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3ba7b900305fee37%3A0x1a4f30d277a05422!2sSign%20Laban!5e1!3m2!1sen!2sin!4v1754460039639!5m2!1sen!2sin"},
+  {"name":"Nadapuram","city":"Calicut","state":"Kerala","tel":"tel:+919061394777","ll":[11.68685,75.65628],"map":"https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d441.96601176286106!2d75.656278!3d11.686848!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3ba681a5dd7153cb%3A0x43e9a058c23016ae!2sSign%20Laban%20Nadapuram!5e1!3m2!1sen!2sin!4v1764335082426!5m2!1sen!2sin"},
+  {"name":"MG Road","city":"Kochi","state":"Kerala","tel":"tel:+917558853062","ll":[9.97636,76.28446],"map":"https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3555.9833963712767!2d76.2844592!3d9.9763576!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3b080d007b0afe33%3A0x63db39e4e657d193!2sSign%20Laban%20MG%20Road!5e1!3m2!1sen!2sin!4v1755520750208!5m2!1sen!2sin"},
+  {"name":"Chalakudy","city":"Thrissur","state":"Kerala","tel":"tel:+919562888813","ll":[10.3095,76.33353],"map":"https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3552.2863235561113!2d76.3335345!3d10.3095035!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3b0803000f3277fb%3A0x32d1efd344e44cb9!2sSign%20Laban!5e1!3m2!1sen!2sin!4v1759313534184!5m2!1sen!2sin"},
+  {"name":"Ramanattukara","city":"Malappuram","state":"Kerala","tel":"tel:+919562888816","ll":[11.17251,75.87288],"map":"https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3542.1509626943225!2d75.8728795!3d11.1725092!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3ba6510076950d2f%3A0xc4095c0230608c01!2sSign%20Laban!5e1!3m2!1sen!2sin!4v1764335840671!5m2!1sen!2sin"},
+  {"name":"Aluva","city":"Kochi","state":"Kerala","tel":"tel:+919562888814","ll":[10.08621,76.34186],"map":"https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3554.777578753665!2d76.3418551!3d10.086211299999999!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3b080f004f7eccdb%3A0xeae038d6deb6ffbc!2sSign%20Laban!5e1!3m2!1sen!2sin!4v1761124994260!5m2!1sen!2sin"},
+  {"name":"Tirur","city":"Malappuram","state":"Kerala","tel":"tel:+917510548444","ll":[10.91839,75.92652],"map":"https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d288.1431564758718!2d75.92651531582068!3d10.918393135245278!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3ba7b19f88a763d5%3A0xee141010e9187730!2sSign%20Laban!5e1!3m2!1sen!2sin!4v1762863895764!5m2!1sen!2sin"},
+  {"name":"Mukkam","city":"Calicut","state":"Kerala","tel":"tel:+917510548555","ll":[11.3167,75.99735],"map":"https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3540.379165513591!2d75.99735249999999!3d11.316697500000002!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3ba641c37dc58b0f%3A0x41745deb641f57b8!2sSign%20Laban!5e1!3m2!1sen!2sin!4v1764256753905!5m2!1sen!2sin"},
+  {"name":"Guruvayoor","city":"Thrissur","state":"Kerala","tel":"tel:+919539888869","ll":[10.58356,76.03979],"map":"https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3549.154953547588!2d76.0397948!3d10.58356!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3ba7950078cefd6b%3A0x8de126fe42d62e7f!2sSign%20Laban!5e1!3m2!1sen!2sin!4v1765456733626!5m2!1sen!2sin"},
+  {"name":"Kowdiar","city":"Trivandrum","state":"Kerala","tel":"tel:+918593093666","ll":[8.52036,76.94667],"map":"https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3570.728858981004!2d76.9466657!3d8.520356899999998!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3b05bb007b81cc95%3A0xd497b7c8e8253a86!2sSign%20laban%20Kuravankonam!5e1!3m2!1sen!2sin!4v1765457367059!5m2!1sen!2sin"},
+  {"name":"Kondotty","city":"Malappuram","state":"Kerala","tel":"tel:+917510548333","ll":[11.15296,75.95597],"map":"https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d4482.122982498119!2d75.95597444277153!3d11.152963715463567!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3ba64f007f46568b%3A0xafaea37c16b30647!2sSign%20Laban!5e1!3m2!1sen!2sin!4v1765775327649!5m2!1sen!2sin"},
+  {"name":"Pattambi","city":"Palakkad","state":"Kerala","tel":"tel:+919539888849","ll":[10.80611,76.19299],"map":"https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3546.5523266452597!2d76.1929943!3d10.806111999999997!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3ba7c5a6ae45d961%3A0xd6e742cbeb1b2d11!2sSign%20Laban!5e1!3m2!1sen!2sin!4v1766137896595!5m2!1sen!2sin"},
+  {"name":"Kodimatha","city":"Kottayam","state":"Kerala","tel":"tel:+917902371010","ll":[9.57915,76.51957],"map":"https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3560.2342171719783!2d76.5195658!3d9.5791541!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3b062b001c6ed6bd%3A0x6d453da243ad3812!2sSign%20Laban%20Kottayam!5e1!3m2!1sen!2sin!4v1766554575239!5m2!1sen!2sin"},
+  {"name":"Muvattupuzha","city":"Ernakulam","state":"Kerala","tel":"tel:+918089262971","ll":[9.99116,76.5793],"map":"https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3555.8216622224713!2d76.57930499999999!3d9.991161499999999!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3b07e7cb6daa44c9%3A0xbcceba8147eaa5cf!2sSign%20Laban!5e1!3m2!1sen!2sin!4v1767416942225!5m2!1sen!2sin"},
+  {"name":"RP Tower","city":"Thrissur","state":"Kerala","tel":"tel:+917510548111","ll":[10.52028,76.23271],"map":"https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3549.8852208653557!2d76.2327052!3d10.5202785!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3ba7ef3927e3ecab%3A0xf0cd95237bf47ce0!2sSign%20Laban!5e1!3m2!1sen!2sin!4v1767958669713!5m2!1sen!2sin"},
+  {"name":"Ettumanoor","city":"Kottayam","state":"Kerala","tel":"tel:+918089262971","ll":[9.66148,76.55127],"map":"https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3559.3671952552445!2d76.5512675!3d9.6614829!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3b07d3a1d88cf9a9%3A0xe433294344eb6463!2sSign%20Laban!5e1!3m2!1sen!2sin!4v1768226293358!5m2!1sen!2sin"},
+  {"name":"Pothencode","city":"Trivandrum","state":"Kerala","tel":"tel:+918593022504","ll":[8.61835,76.8984],"map":"https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3569.8087609745444!2d76.8983975!3d8.618345399999999!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3b05c15caff5ef93%3A0x90a5718b66ab92ba!2sSign%20Laban!5e1!3m2!1sen!2sin!4v1769089464141!5m2!1sen!2sin"},
+  {"name":"Pallimukku","city":"Kollam","state":"Kerala","tel":"tel:+918921669427","ll":[8.8731,76.63021],"map":"https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3567.367808597063!2d76.63021309999999!3d8.873099!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3b05fd1ecfb96e57%3A0x6360eb3ce46652d8!2sSign%20Laban!5e1!3m2!1sen!2sin!4v1769585457070!5m2!1sen!2sin"},
+  {"name":"Karunagappally","city":"Kollam","state":"Kerala","tel":"tel:+919074050533","ll":[9.04633,76.53603],"map":"https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3565.667669673577!2d76.5360302!3d9.046331899999998!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3b0603005a583ccd%3A0xb1a0d7895cb721a6!2sSign%20Laban!5e1!3m2!1sen!2sin!4v1771588990770!5m2!1sen!2sin"},
+  {"name":"Thalassery","city":"Kannur","state":"Kerala","tel":"tel:+917902222415","ll":[11.74935,75.49201],"map":"https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3534.928226894116!2d75.49200569999999!3d11.749345300000002!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3ba42705099dc497%3A0x929cc62bf1762cb8!2sSign%20Laban!5e1!3m2!1sen!2sin!4v1771589033992!5m2!1sen!2sin"},
+  {"name":"Kazhakkoottam","city":"Thiruvananthapuram","state":"Kerala","tel":"tel:+918138987566","ll":[8.54444,76.87742],"map":"https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3570.503648803923!2d76.8774207!3d8.5444444!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3b05bf0077d6ec89%3A0xf60a22071fe39a36!2sSign%20Laban!5e1!3m2!1sen!2sin!4v1773220788613!5m2!1sen!2sin"},
+  {"name":"Kalpetta","city":"Wayanad","state":"Kerala","tel":"tel:+917902222413","ll":[11.5992,76.08081],"map":"https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3536.84272433201!2d76.0808133!3d11.599203099999999!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3ba673523ca78c85%3A0xe0dbbda425d60a9!2sSign%20Laban%20Kalpetta!5e1!3m2!1sen!2sin!4v1776324330954!5m2!1sen!2sin"},
+  {"name":"Sulthan Bathery","city":"Wayanad","state":"Kerala","tel":"tel:+917902222414","ll":[11.66386,76.25967],"map":"https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3536.021201562063!2d76.25967279999999!3d11.6638635!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3ba609967d090409%3A0x40dececc5c81184e!2sSign%20Laban!5e1!3m2!1sen!2sin!4v1776324424622!5m2!1sen!2sin"},
+  {"name":"Kodungallur","city":"Thrissur","state":"Kerala","tel":"tel:+919292010377","ll":[10.23265,76.19589],"map":"https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3553.1498199421617!2d76.1958923!3d10.232653899999999!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3b081d6ea321c78b%3A0x54f8a057e4da2886!2sSign%20Laban%20Kodungallur!5e1!3m2!1sen!2sin!4v1777896875091!5m2!1sen!2sin"},
+  {"name":"Ottappalam","city":"Palakkad","state":"Kerala","tel":"tel:+919207719203","ll":[10.77198,76.39086],"map":"https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3546.955012436024!2d76.3908556!3d10.771975299999998!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3ba7d90bf5b7a6a3%3A0xd649c26bb22ba3ef!2sSign%20Laban%20Ottapalam!5e1!3m2!1sen!2sin!4v1777897077065!5m2!1sen!2sin"},
+  {"name":"Uppala","city":"Kasaragod","state":"Kerala","tel":"tel:+918606144906","ll":[12.6728,74.90964],"map":"https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3522.6197500874423!2d74.9096409!3d12.6728018!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3ba3619f69e4e6b3%3A0xea84d81af762a6f7!2sSign%20Laban%20Uppala!5e1!3m2!1sen!2sin!4v1779282751719!5m2!1sen!2sin"},
+  {"name":"Kasaragod","city":"Kerala","state":"Kerala","tel":"tel:+918606108506","ll":[12.50628,74.99234],"map":"https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3524.906931185186!2d74.99234249999999!3d12.5062844!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3ba483b5642e56eb%3A0xf9fefcc5a28bd1f3!2sSIGN%20LABAN%20KASARGOD!5e1!3m2!1sen!2sin!4v1781534502156!5m2!1sen!2sin"},
+  {"name":"Kanhangad","city":"Kasaragod","state":"Kerala","tel":"tel:+917012201010","ll":[12.32903,75.08283],"map":"https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3527.3089213565872!2d75.0828319!3d12.329026499999998!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3ba47d301a15e453%3A0x5832519b42d7f1db!2sSign%20Laban%20Kanhangad!5e1!3m2!1sen!2sin!4v1783598257084!5m2!1sen!2sin"},
+  {"name":"Valanchery","city":"Malappuram","state":"Kerala","tel":"tel:+919207719211","ll":[10.89337,76.06408],"map":"https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d7091.034681674226!2d76.064075!3d10.893365399999999!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3ba7b7e417854013%3A0x30c11e7a65130ff9!2sSign%20Laban%20Valanchery!5e1!3m2!1sen!2sin!4v1786075962589!5m2!1sen!2sin"},
+  {"name":"Stadium Bypass","city":"Palakkad","state":"Kerala","tel":"tel:+919207719213","ll":[10.77092,76.66232],"map":"https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3919.5266019292762!2d76.6623207!3d10.7709207!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3ba86d002e811a3f%3A0xbfcb18cf30de334b!2sSign%20laban!5e0!3m2!1sen!2sin!4v1786701620930!5m2!1sen!2sin"},
+  {"name":"Perambra","city":"Kozhikode","state":"Kerala","tel":"tel:+919207719217","ll":[11.55161,75.7637],"map":"https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d4636.851669354773!2d75.7637017!3d11.551614599999999!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3ba67d7f25a50881%3A0x8ab6d42dd6e7fcd2!2sSign%20Laban%20Perambra!5e1!3m2!1sen!2sin!4v1787549933437!5m2!1sen!2sin"},
+  {"name":"Thiruvalla","city":"Pathanamthitta","state":"Kerala","tel":"tel:+919292232772","ll":[9.39507,76.57025],"map":"https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d4669.23049752199!2d76.5702465!3d9.395074!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3b06250076b229bd%3A0xf415b95e11ba4d6e!2sSign%20Laban!5e1!3m2!1sen!2sin!4v1787550282287!5m2!1sen!2sin"},
+  {"name":"HSR Layout","city":"Bangalore","state":"Karnataka","tel":"tel:+919035854911","ll":[12.91467,77.63246],"map":"https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3519.2445850891986!2d77.6324577!3d12.914671499999999!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3bae15c62498d68d%3A0x3cbd8ed0cabe86cf!2sSign%20Laban!5e1!3m2!1sen!2sin!4v1763355449796!5m2!1sen!2sin"},
+  {"name":"Madiwala","city":"Bangalore","state":"Karnataka","tel":"tel:+919035854912","ll":[12.92192,77.61399],"map":"https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3519.1424904192445!2d77.6139851!3d12.921918400000003!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3bae15c6c41e9abd%3A0x4d2ca337461bd830!2sSign%20Laban!5e1!3m2!1sen!2sin!4v1763355548467!5m2!1sen!2sin"},
+  {"name":"Whitefield","city":"Bangalore","state":"Karnataka","tel":"tel:+919035854913","ll":[12.98486,77.74892],"map":"https://www.google.com/maps/embed?pb=!1m13!1m8!1m3!1d439.7816734222453!2d77.74892190948117!3d12.98486078174512!3m2!1i1024!2i768!4f13.1!3m2!1m1!2zMTLCsDU5JzA1LjIiTiA3N8KwNDQnNTYuMSJF!5e1!3m2!1sen!2sin!4v1767417052744!5m2!1sen!2sin"},
+  {"name":"Koramangala","city":"Bangalore","state":"Karnataka","tel":"tel:+919035854915","ll":[12.93431,77.61636],"map":"https://www.google.com/maps/embed?pb=!1m17!1m12!1m3!1d3518.9678486002495!2d77.61636109999999!3d12.934305600000002!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m2!1m1!2zMTLCsDU2JzAzLjUiTiA3N8KwMzYnNTguOSJF!5e1!3m2!1sen!2sin!4v1767417105713!5m2!1sen!2sin"},
+  {"name":"Sarjapura","city":"Bangalore","state":"Karnataka","tel":"tel:+919035854916","ll":[12.89382,77.72746],"map":"https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3519.538079984525!2d77.727462!3d12.8938163!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3bae13bec3499a05%3A0x787ee45e3beb7568!2sSIGN%20LABAN%20SARJAPURA!5e1!3m2!1sen!2sin!4v1776324493240!5m2!1sen!2sin"},
+  {"name":"HRBR Layout","city":"Bangalore","state":"Karnataka","tel":"tel:+919035854918","ll":[13.02262,77.63787],"map":"https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3517.7180210918227!2d77.6378721!3d13.0226168!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3bae17835cbc595f%3A0x1bf366138e813e4f!2sSign%20Laban%20HRBR%20Layout!5e1!3m2!1sen!2sin!4v1778591301068!5m2!1sen!2sin"},
+  {"name":"Mathikere","city":"Bangalore","state":"Karnataka","tel":"tel:+919035854917","ll":[13.02884,77.57175],"map":"https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3517.6296516768357!2d77.57174900000001!3d13.0288386!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3bae171d524de6db%3A0xf8a92af4fbeda397!2sSign%20Laban%20Mathikere!5e1!3m2!1sen!2sin!4v1778591477827!5m2!1sen!2sin"},
+  {"name":"Pandeshwar","city":"Mangalore","state":"Karnataka","tel":"tel:+918606207406","ll":[12.85478,74.83988],"map":"https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3520.0861152118123!2d74.83988219999999!3d12.854784900000002!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3ba35b69c72f9e33%3A0xa01a0c647fd27223!2sSign%20Laban!5e1!3m2!1sen!2sin!4v1779282426943!5m2!1sen!2sin"},
+  {"name":"Deralakatte","city":"Karnataka","state":"Karnataka","tel":"tel:+918606204806","ll":[12.81301,74.88199],"map":"https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3520.6709218480023!2d74.8819881!3d12.8130057!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3ba35f000216bd87%3A0x139091d65d028add!2sSign%20Laban!5e1!3m2!1sen!2sin!4v1781534739379!5m2!1sen!2sin"},
+  {"name":"Begumpet","city":"Hyderabad","state":"Telangana","tel":"tel:+919121835656","ll":[17.44325,78.47896],"map":"https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3444.542950119127!2d78.4789555!3d17.4432483!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3bcb9b23ca696793%3A0x7c0a8d7893e3f985!2sSign%20Laban%20Begumpet!5e1!3m2!1sen!2sin!4v1783427061089!5m2!1sen!2sin"},
+  {"name":"Lakdikapul","city":"Hyderabad","state":"Telangana","tel":"tel:+919121845656","ll":[17.40058,78.46263],"map":"https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3445.3480655645644!2d78.4626281!3d17.4005762!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3bcb97163831ac3d%3A0xf433f53cd61be7e2!2sSign%20Laban%20Lakdikapul!5e1!3m2!1sen!2sin!4v1783427128731!5m2!1sen!2sin"},
+  {"name":"Malakpet","city":"Hyderabad","state":"Telangana","tel":"tel:+919121855656","ll":[17.36954,78.51541],"map":"https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3445.9324836240817!2d78.5154094!3d17.3695377!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3bcb992bcea93883%3A0x1f216e403a7779c3!2sSign%20Laban%20Malakpet!5e1!3m2!1sen!2sin!4v1783427179322!5m2!1sen!2sin"},
 ];
-const tints = { Nutella: "#c9a27e", Lotus: "#e6b980", Pistachio: "#b9d8a0", Mango: "#ffd27a", Oreo: "#bfc6cf", Kinder: "#f3d9b5" };
+const outletPhotos = ["outlet-01.webp","outlet-02.webp","outlet-03.webp","outlet-04.webp","outlet-05.webp","outlet-06.webp","outlet-07.webp","outlet-08.webp","outlet-09.webp"];
 
 // ---------- product card with flavour chips ----------
 function productCard(p) {
   const el = document.createElement("article");
   el.className = "pcard";
-  const chips = p.flavours.map((f, i) => `<button class="chip${i ? "" : " on"}">${f}</button>`).join("");
-  el.innerHTML = `<div class="ph" data-label="${p.name} ${p.flavours[0]}"></div><h3>${p.name}</h3><p>${p.desc}</p><div class="chips">${chips}</div>`;
-  const ph = el.querySelector(".ph");
-  const paint = f => {
-    ph.dataset.label = `${p.name} ${f}`;
-    const t = tints[f.split(" ")[0]];
-    ph.style.background = t ? `radial-gradient(circle at 35% 30%, #fff 0%, ${t} 75%)` : "";
-  };
-  paint(p.flavours[0]);
-  el.querySelectorAll(".chip").forEach(c => c.onclick = () => {
+  const chips = p.items.length > 1 ? p.items.map((it, i) => `<button class="chip${i ? "" : " on"}">${it.f}</button>`).join("") : "";
+  el.innerHTML = `<div class="pimg"><img src="img/products/${p.items[0].img}" alt="${p.name} ${p.items[0].f}" loading="lazy"></div><h3>${p.name}</h3><p>${p.desc}</p><div class="chips">${chips}</div>`;
+  const img = el.querySelector(".pimg img");
+  el.querySelectorAll(".chip").forEach((c, i) => c.onclick = () => {
     el.querySelectorAll(".chip").forEach(x => x.classList.remove("on"));
     c.classList.add("on");
-    paint(c.textContent);
+    img.src = "img/products/" + p.items[i].img;          // flavour chip swaps the real photo
+    img.alt = p.name + " " + p.items[i].f;
+    img.classList.remove("pop"); void img.offsetWidth; img.classList.add("pop");
   });
   return el;
 }
@@ -776,55 +847,62 @@ function showCat(cat) {
 cats.forEach(c => { const b = document.createElement("button"); b.className = "tab"; b.textContent = c; b.onclick = () => showCat(c); catTabs.appendChild(b); });
 showCat("All");
 
-// ---------- maps (Leaflet + OpenStreetMap: free, no API key) ----------
-const pin = window.L && L.divIcon({ className: "", html: '<div style="width:16px;height:16px;border-radius:50%;background:#F15C24;border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4)"></div>', iconSize: [16, 16] });
-let homeMapObj, outletMapObj, markers = [];
-function makeMap(id, interactive) {
-  const m = L.map(id, { scrollWheelZoom: false, zoomControl: interactive, dragging: interactive }).setView([14.5, 76.5], 5);
-  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "© OpenStreetMap" }).addTo(m);
-  return m;
-}
-
-// ---------- outlets list + filter ----------
+// ---------- outlets list + filter (map = Google Maps embed of the selected outlet) ----------
 let activeState = "All";
-const states = ["All", "Kerala", "Karnataka", "Telangana", "Maharashtra"];
+const states = ["All", ...new Set(outlets.map(o => o.state))];
 states.forEach(s => { const b = document.createElement("button"); b.className = "tab"; b.textContent = s; b.onclick = () => { activeState = s; filterOutlets(); }; stateChips.appendChild(b); });
+function showOnMap(o, card) {
+  if (outletFrame.src !== o.map) outletFrame.src = o.map;
+  outletList.querySelectorAll(".ocard").forEach(x => x.classList.toggle("on", x === card));
+}
 function filterOutlets() {
   const q = outletQuery.value.trim().toLowerCase();
   const list = outlets.filter(o => (activeState === "All" || o.state === activeState) && (`${o.name} ${o.city}`.toLowerCase().includes(q)));
   stateChips.querySelectorAll(".tab").forEach(t => t.classList.toggle("on", t.textContent === activeState));
   outletList.innerHTML = list.length ? "" : "<p>No outlets found. Try another city.</p>";
-  markers.forEach(m => m.remove()); markers = [];
-  list.forEach(o => {
+  list.forEach((o, i) => {
+    const photo = outletPhotos[outlets.indexOf(o) % outletPhotos.length];
     const c = document.createElement("article");
     c.className = "ocard";
-    c.innerHTML = `<div class="ph dark" data-label="Outlet photo"></div><div><h3>${o.name}</h3><p>${o.city}, ${o.state}</p><div class="row"><a href="#" onclick="return false">Call</a><a href="#" onclick="return false">Directions</a><a class="sw" href="#" onclick="return false">Swiggy</a></div></div>`;
+    const dir = `https://www.google.com/maps/dir/?api=1&destination=${o.ll[0]},${o.ll[1]}`;
+    c.innerHTML = `<img class="oimg" src="img/outlets/${photo}" alt="${o.name} outlet" loading="lazy"><div><h3>${o.name}</h3><p>${o.city}, ${o.state}</p><div class="row"><a href="${o.tel}">Call</a><a href="${dir}" target="_blank" rel="noopener">Directions</a><a class="sw" href="#" onclick="return false">Swiggy</a></div></div>`;
+    c.onclick = e => { if (!e.target.closest("a")) showOnMap(o, c); };
     outletList.appendChild(c);
-    if (outletMapObj) {
-      const mk = L.marker(o.ll, { icon: pin }).addTo(outletMapObj).bindPopup(`<b>${o.name}</b><br>${o.city}`);
-      markers.push(mk);
-      c.onclick = () => { outletMapObj.setView(o.ll, 13); mk.openPopup(); outletList.querySelectorAll(".ocard").forEach(x => x.classList.remove("on")); c.classList.add("on"); };
-    }
+    if (i === 0) showOnMap(o, c);
   });
-  if (outletMapObj && list.length) outletMapObj.fitBounds(L.latLngBounds(list.map(o => o.ll)), { padding: [40, 40], maxZoom: 12 });
 }
 
 // ---------- gallery ----------
 const galCats = ["All", "Desserts", "Outlets", "Moments", "Events", "Videos"];
-const ratios = ["3/4", "1/1", "4/5", "9/16", "4/3", "1/1"];
+const galItems = [
+  ...["mango", "loua-nutella", "halibo-pistachio", "bambooza-mango", "koushiri-lotus", "ummalipistachio", "qashtutamango", "de-paris", "bomb", "aseerathul-pistachio"]
+    .map(n => ({ cat: "Desserts", src: "img/products/" + n + ".webp", prod: true })),
+  { cat: "Desserts", src: "img/gallery/product-range.webp" },
+  ...outletPhotos.slice(0, 7).map(n => ({ cat: "Outlets", src: "img/outlets/" + n })),
+  { cat: "Moments", src: "img/outlets/outlet-07.webp" }, { cat: "Moments", src: "img/outlets/outlet-09.webp" },
+  { cat: "Events", src: "img/outlets/outlet-04.webp" }, { cat: "Events", src: "img/gallery/delivery-truck.webp" },
+  ...["sign-laban-fazea", "de-paris", "sign"].map(n => ({ cat: "Videos", src: "img/video/" + n + ".mp4", video: true })),
+];
 function showGal(cat) {
   masonry.innerHTML = "";
-  for (let i = 0; i < 16; i++) {
-    const c = cat === "All" ? galCats[1 + (i % 5)] : cat;
+  const list = cat === "All" ? galItems : galItems.filter(g => g.cat === cat);
+  list.forEach(g => {
     const d = document.createElement("div");
-    d.className = "ph" + (i % 3 === 1 ? " dark" : "");
-    d.style.aspectRatio = ratios[i % ratios.length];
-    d.dataset.label = c === "Videos" ? "▶ Video" : c;
-    d.onclick = () => lightbox.classList.add("open");
+    d.className = "photo" + (g.prod ? " prod" : "");
+    d.innerHTML = g.video ? `<video src="${g.src}" muted loop playsinline preload="none" data-autoplay></video>` : `<img src="${g.src}" alt="" loading="lazy">`;
+    d.onclick = () => {
+      lightbox.innerHTML = g.video ? `<video src="${g.src}" controls autoplay playsinline></video>` : `<img src="${g.src}" alt="">`;
+      lightbox.classList.add("open");
+    };
     masonry.appendChild(d);
-  }
+  });
   galTabs.querySelectorAll(".tab").forEach(t => t.classList.toggle("on", t.textContent === cat));
+  watchVideos();
 }
+// play muted reels only while they are on screen (saves data, keeps scrolling smooth)
+const vio = new IntersectionObserver(es => es.forEach(e => { e.isIntersecting ? e.target.play().catch(() => {}) : e.target.pause(); }), { threshold: .25 });
+function watchVideos() { document.querySelectorAll("video[data-autoplay]").forEach(v => vio.observe(v)); }
+watchVideos();
 galCats.forEach(c => { const b = document.createElement("button"); b.className = "tab"; b.textContent = c; b.onclick = () => showGal(c); galTabs.appendChild(b); });
 showGal("All");
 
@@ -842,6 +920,7 @@ if (hasGsap) {
   }
 }
 
+const menuImages = { "#/": "img/gallery/product-range.webp", "#/products": "img/products/loua-nutella.webp", "#/outlets": "img/outlets/outlet-03.webp", "#/founders": "img/founders/hashim.webp", "#/achievements": "img/outlets/outlet-04.webp", "#/gallery": "img/outlets/outlet-07.webp", "#/contact": "img/gallery/delivery-truck.webp" };
 // ---------- full-screen menu ----------
 let menuOpenState = false;
 function setMenu(open) {
@@ -885,7 +964,7 @@ menuOpen.onclick = () => setMenu(true);
 menuClose.onclick = () => setMenu(false);
 document.addEventListener("keydown", e => { if (e.key === "Escape") setMenu(false); });
 document.querySelectorAll(".fs-links a").forEach(a => {
-  a.addEventListener("mouseenter", () => { fsPreview.dataset.label = a.dataset.preview; });
+  a.addEventListener("mouseenter", () => { fsPreview.src = menuImages[a.getAttribute("href")] || menuImages["#/"]; });
   a.addEventListener("click", () => setMenu(false));
 });
 
@@ -947,12 +1026,9 @@ function route() {
   lenis ? lenis.scrollTo(0, { immediate: true }) : window.scrollTo(0, 0);
   if (page === "home") {
     buildHome();
-    if (!homeMapObj && window.L) { homeMapObj = makeMap("homeMap", false); outlets.forEach(o => L.marker(o.ll, { icon: pin }).addTo(homeMapObj)); }
-    if (homeMapObj) setTimeout(() => homeMapObj.invalidateSize(), 50);
   }
   if (page === "outlets") {
-    if (!outletMapObj && window.L) { outletMapObj = makeMap("outletMap", true); }
-    setTimeout(() => { if (outletMapObj) outletMapObj.invalidateSize(); filterOutlets(); }, 50);
+    filterOutlets();
   }
   if (hasGsap) ScrollTrigger.refresh();
   observeReveal();
